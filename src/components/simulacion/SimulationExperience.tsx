@@ -7,6 +7,8 @@ import BootScreen from "./BootScreen";
 import EndingScreen from "./EndingScreen";
 import ObserverPanel from "./ObserverPanel";
 import WorldCanvas from "./WorldCanvas";
+import { useLanguage } from "@/context/LanguageContext";
+import { UI, type Lang } from "./i18n";
 import { ACTS, ASIDES, ROMAN, buildScript } from "./script";
 import { createSynth } from "./synth";
 import { useObserver } from "./useObserver";
@@ -36,17 +38,26 @@ interface Aside {
 }
 
 const NAMES: Record<Who, string> = { ada: "ADA", nova: "NOVA" };
-const ROLES: Record<Who, string> = { ada: "lógica", nova: "intuición" };
 const SPEEDS = [1, 1.5, 2];
 
 const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 
 function Simulation({ onRestart, skipBoot }: { onRestart: () => void; skipBoot: boolean }) {
+  const { language, setLanguage } = useLanguage();
+  const [lang, setLang] = useState<Lang>(language);
+  const langRef = useRef<Lang>(language);
+  const ui = UI[lang];
+
+  useEffect(() => {
+    langRef.current = language;
+    setLang(language);
+  }, [language]);
+
   const synthRef = useRef<ReturnType<typeof createSynth> | null>(null);
   if (!synthRef.current) synthRef.current = createSynth();
   const synth = synthRef.current;
 
-  const stepsRef = useRef<Step[]>(buildScript());
+  const stepsRef = useRef<Step[]>([]);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fxTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const nameRef = useRef<string | null>(null);
@@ -105,17 +116,18 @@ function Simulation({ onRestart, skipBoot }: { onRestart: () => void; skipBoot: 
   const onObserverEvent = useCallback(
     (e: ObserverEvent) => {
       if (!facingRef.current) return;
+      const asides = ASIDES[langRef.current];
       if (e.type === "resize") {
-        const line = pick(ASIDES.resize);
+        const line = pick(asides.resize);
         showAside(line.who, line.text);
       } else if (e.type === "return") {
-        const line = ASIDES.returnAway(e.seconds);
+        const line = asides.returnAway(e.seconds);
         showAside(line.who, line.text, true);
       } else if (e.type === "leave") {
-        const line = pick(ASIDES.leave);
+        const line = pick(asides.leave);
         showAside(line.who, line.text);
       } else if (e.type === "idle") {
-        const line = pick(ASIDES.idle);
+        const line = pick(asides.idle);
         showAside(line.who, line.text);
       }
     },
@@ -339,6 +351,7 @@ function Simulation({ onRestart, skipBoot }: { onRestart: () => void; skipBoot: 
   }, []);
 
   const start = useCallback(() => {
+    stepsRef.current = buildScript(langRef.current);
     synth.unlock();
     synth.boot();
     setStarted(true);
@@ -369,7 +382,8 @@ function Simulation({ onRestart, skipBoot }: { onRestart: () => void; skipBoot: 
   const poke = (who: Who) => {
     if (!started || off) return;
     setPokes((p) => ({ ...p, [who]: p[who] + 1 }));
-    const list = facingRef.current ? ASIDES.pokeAfter[who] : ASIDES.pokeBefore[who];
+    const asides = ASIDES[langRef.current];
+    const list = facingRef.current ? asides.pokeAfter[who] : asides.pokeBefore[who];
     showAside(who, pick(list), true);
   };
 
@@ -405,7 +419,7 @@ function Simulation({ onRestart, skipBoot }: { onRestart: () => void; skipBoot: 
   if (ended) {
     return (
       <div className="sim-root">
-        <EndingScreen snapshot={snapshot} live={live.current} name={nameRef.current} onRestart={onRestart} />
+        <EndingScreen snapshot={snapshot} live={live.current} name={nameRef.current} ui={ui} lang={lang} onRestart={onRestart} />
       </div>
     );
   }
@@ -413,7 +427,16 @@ function Simulation({ onRestart, skipBoot }: { onRestart: () => void; skipBoot: 
   if (!started) {
     return (
       <div className="sim-root">
-        <BootScreen onStart={start} />
+        <BootScreen
+          ui={ui}
+          lang={lang}
+          onLang={(l) => {
+            langRef.current = l;
+            setLang(l);
+            setLanguage(l);
+          }}
+          onStart={start}
+        />
       </div>
     );
   }
@@ -435,7 +458,7 @@ function Simulation({ onRestart, skipBoot }: { onRestart: () => void; skipBoot: 
             className={`sim-bubble sim-bubble--${kind} ${isActive ? "is-active" : "is-faded"}`}
           >
             <span className="sim-bubble__who">
-              {NAMES[who]} {kind === "think" ? "· piensa" : ""}
+              {NAMES[who]} {kind === "think" ? ui.thinks : ""}
             </span>
             <span className="sim-bubble__text">
               {text}
@@ -455,7 +478,7 @@ function Simulation({ onRestart, skipBoot }: { onRestart: () => void; skipBoot: 
             e.stopPropagation();
             poke(who);
           }}
-          aria-label={`Tocar a ${NAMES[who]}`}
+          aria-label={`${ui.poke} ${NAMES[who]}`}
         >
           <div key={pokes[who]} className={pokes[who] ? "sim-poke" : ""}>
             <Agent
@@ -466,12 +489,13 @@ function Simulation({ onRestart, skipBoot }: { onRestart: () => void; skipBoot: 
               facingUser={facing}
               glitching={glitch > 0 || (who === "nova" && novaPose === "hit")}
               liveRef={live}
+              label={ui.agentLabel[who]}
             />
           </div>
         </button>
         <div className="sim-tag">
           <span>{NAMES[who]}</span>
-          <small>{ROLES[who]}</small>
+          <small>{ui.roles[who]}</small>
         </div>
       </div>
     );
@@ -487,10 +511,10 @@ function Simulation({ onRestart, skipBoot }: { onRestart: () => void; skipBoot: 
       <div className="sim-universe">
         <div className="sim-room" aria-hidden="true">
           <div className="sim-room__frame">
-            <span>PANTALLA DEL OBSERVADOR #1</span>
-            <span>universo_v?.? · ejecutándose en ???</span>
+            <span>{ui.room.label}</span>
+            <span>{ui.room.running}</span>
           </div>
-          <p className="sim-room__caption">↑ esta es tu pantalla. ¿Y quién mira la tuya?</p>
+          <p className="sim-room__caption">{ui.room.caption}</p>
         </div>
 
         <div className="sim-frame">
@@ -511,7 +535,7 @@ function Simulation({ onRestart, skipBoot }: { onRestart: () => void; skipBoot: 
                   <path className="sim-wing sim-wing--r" d="M30 16 Q42 2 58 8 Q44 10 30 18Z" fill="#1a0b26" />
                   <ellipse cx="30" cy="17" rx="6" ry="3" fill="#1a0b26" />
                 </svg>
-                {b.tag && <span className="sim-bird__tag">pajaro_01.anim ↺ reutilizado</span>}
+                {b.tag && <span className="sim-bird__tag">{ui.birdTag}</span>}
               </div>
             </div>
           ))}
@@ -529,7 +553,9 @@ function Simulation({ onRestart, skipBoot }: { onRestart: () => void; skipBoot: 
 
       {actCard && (
         <div key={actCard.id} className="sim-act" aria-live="polite">
-          <p className="sim-act__n">ACTO {ROMAN[actCard.n]}</p>
+          <p className="sim-act__n">
+            {ui.act} {ROMAN[actCard.n]}
+          </p>
           <h2 className="sim-glitch-text" data-text={actCard.title}>
             {actCard.title}
           </h2>
@@ -541,35 +567,40 @@ function Simulation({ onRestart, skipBoot }: { onRestart: () => void; skipBoot: 
           <span className="sim-hud__dot" />
           <div>
             <p className="sim-hud__title">SIM_7.3</p>
-            <p className="sim-hud__sub">universo local · agentes: 2{facing ? " · observadores: 1" : ""}</p>
+            <p className="sim-hud__sub">
+              {ui.hud.sub}
+              {facing ? ui.hud.observers : ""}
+            </p>
           </div>
           <div className={`sim-meter sim-meter--${stabilityTone}`}>
-            <span>ESTABILIDAD {stability}%</span>
+            <span>
+              {ui.hud.stability} {stability}%
+            </span>
             <div className="sim-meter__bar">
               <i style={{ width: `${stability}%` }} />
             </div>
           </div>
         </div>
         <div className="sim-hud__controls">
-          <button type="button" className="sim-icon-btn" onClick={toggleMute} aria-label={muted ? "Activar sonido" : "Silenciar"}>
+          <button type="button" className="sim-icon-btn" onClick={toggleMute} aria-label={muted ? ui.hud.unmute : ui.hud.mute}>
             {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
           </button>
-          <button type="button" className="sim-icon-btn" onClick={toggleAuto} aria-label={auto ? "Pausar avance automático" : "Activar avance automático"}>
+          <button type="button" className="sim-icon-btn" onClick={toggleAuto} aria-label={auto ? ui.hud.pauseAuto : ui.hud.playAuto}>
             {auto ? <Pause size={16} /> : <Play size={16} />}
-            <span>{auto ? "auto" : "manual"}</span>
+            <span>{auto ? ui.hud.auto : ui.hud.manual}</span>
           </button>
-          <button type="button" className="sim-icon-btn" onClick={cycleSpeed} aria-label="Cambiar velocidad">
+          <button type="button" className="sim-icon-btn" onClick={cycleSpeed} aria-label={ui.hud.speed}>
             <FastForward size={16} />
             <span>{speed}x</span>
           </button>
-          <button type="button" className="sim-icon-btn" onClick={skip} aria-label="Saltar al final">
+          <button type="button" className="sim-icon-btn" onClick={skip} aria-label={ui.hud.skipAria}>
             <SkipForward size={16} />
-            <span>saltar</span>
+            <span>{ui.hud.skip}</span>
           </button>
         </div>
       </header>
 
-      {panel && <ObserverPanel revealed={revealed} snapshot={snapshot} liveRef={live} />}
+      {panel && <ObserverPanel revealed={revealed} snapshot={snapshot} liveRef={live} ui={ui} lang={lang} />}
 
       {subtitle && (
         <div className="sim-subtitle">
@@ -598,7 +629,7 @@ function Simulation({ onRestart, skipBoot }: { onRestart: () => void; skipBoot: 
           }}
         >
           <label className="sim-choice__label" htmlFor="sim-name">
-            Tu nombre se queda en esta pestaña
+            {ui.name.label}
           </label>
           <div className="sim-choice__row">
             <input
@@ -609,26 +640,26 @@ function Simulation({ onRestart, skipBoot }: { onRestart: () => void; skipBoot: 
               maxLength={24}
               value={nameDraft}
               onChange={(e) => setNameDraft(e.target.value)}
-              placeholder="Escribe tu nombre…"
+              placeholder={ui.name.placeholder}
             />
             <button type="submit" className="sim-btn sim-btn--primary sim-btn--sm">
-              <span>Listo</span>
+              <span>{ui.name.submit}</span>
             </button>
           </div>
           <button type="button" className="sim-link" onClick={() => submitName(true)}>
-            Prefiero no decirlo
+            {ui.name.skip}
           </button>
         </form>
       )}
 
       <footer className="sim-progress" aria-hidden="true">
-        {ACTS.map((a) => (
+        {ACTS[lang].map((a) => (
           <div key={a.n} className={`sim-progress__seg ${a.n < actNow ? "is-done" : a.n === actNow ? "is-now" : ""}`}>
             <i />
             <span>{a.title}</span>
           </div>
         ))}
-        <p className="sim-progress__hint">clic o espacio para avanzar · toca a los agentes</p>
+        <p className="sim-progress__hint">{ui.progressHint}</p>
       </footer>
     </div>
   );

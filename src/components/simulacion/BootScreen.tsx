@@ -1,23 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { Lang, UIStrings } from "./i18n";
 
-const LINES = [
-  "> cargando universo_v7.3 ...",
-  "> física ............. OK",
-  "> tiempo ............. OK",
-  "> instanciando agentes: ADA, NOVA",
-  "> libre albedrío ..... [SIMULADO]",
-  "> observadores externos detectados: 1",
-];
+interface BootProps {
+  ui: UIStrings;
+  lang: Lang;
+  onLang: (lang: Lang) => void;
+  onStart: () => void;
+}
 
-export default function BootScreen({ onStart }: { onStart: () => void }) {
+export default function BootScreen({ ui, lang, onLang, onStart }: BootProps) {
   const [ready, setReady] = useState(false);
+  const lines = ui.boot.lines;
 
   useEffect(() => {
-    const id = setTimeout(() => setReady(true), LINES.length * 380 + 500);
+    const id = setTimeout(() => setReady(true), lines.length * 380 + 500);
     return () => clearTimeout(id);
-  }, []);
+  }, [lines.length]);
 
   useEffect(() => {
     if (!ready) return;
@@ -34,10 +34,10 @@ export default function BootScreen({ onStart }: { onStart: () => void }) {
   return (
     <div className="sim-boot">
       <div className="sim-boot__term" aria-hidden="true">
-        {LINES.map((line, i) => (
+        {lines.map((line, i) => (
           <p
-            key={line}
-            className={`sim-boot__line ${i === LINES.length - 1 ? "is-alert" : ""}`}
+            key={`${lang}-${line}`}
+            className={`sim-boot__line ${i === lines.length - 1 ? "is-alert" : ""}`}
             style={{ animationDelay: `${i * 380}ms` }}
           >
             {line}
@@ -45,16 +45,30 @@ export default function BootScreen({ onStart }: { onStart: () => void }) {
         ))}
       </div>
 
+      <div className="sim-lang" role="group" aria-label="Language / Idioma">
+        {(["es", "en"] as Lang[]).map((l) => (
+          <button
+            key={l}
+            type="button"
+            className={`sim-lang__btn ${lang === l ? "is-on" : ""}`}
+            onClick={() => onLang(l)}
+            aria-pressed={lang === l}
+          >
+            {l.toUpperCase()}
+          </button>
+        ))}
+      </div>
+
       <div className={`sim-boot__hero ${ready ? "is-ready" : ""}`}>
-        <p className="sim-boot__kicker">EXPERIMENTO INTERACTIVO · HUMANLOOP</p>
-        <h1 className="sim-glitch-text" data-text="¿Es esto una simulación?">
-          ¿Es esto una simulación?
+        <p className="sim-boot__kicker">{ui.boot.kicker}</p>
+        <h1 key={lang} className="sim-glitch-text" data-text={ui.boot.title}>
+          {ui.boot.title}
         </h1>
-        <p className="sim-boot__lead">Dos agentes. Un atardecer que se repite. Una sospecha que no los deja en paz.</p>
+        <p className="sim-boot__lead">{ui.boot.lead}</p>
         <button type="button" className="sim-btn sim-btn--primary" onClick={onStart} disabled={!ready}>
-          <span>Iniciar simulación</span>
+          <span>{ui.boot.start}</span>
         </button>
-        <p className="sim-boot__hint">Mejor con sonido · Clic o espacio para avanzar · Nada sale de tu navegador</p>
+        <p className="sim-boot__hint">{ui.boot.hint}</p>
       </div>
     </div>
   );

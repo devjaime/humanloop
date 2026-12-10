@@ -22,7 +22,7 @@ export const content = {
     description:
       "ADA y NOVA, dos agentes, descubren que su mundo es una simulación... y que alguien los está mirando. Unos minutos, mejor con sonido.",
     cta: "Entrar a la simulación",
-    note: "Experiencia en español · Nada sale de tu navegador",
+    note: "En español e inglés · Nada sale de tu navegador",
   },
 
   // Hero
