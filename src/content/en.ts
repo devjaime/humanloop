@@ -9,8 +9,20 @@ export const content = {
     mcp: "MCP",
     architecture: "Architecture",
     ethics: "Ethics",
+    simulation: "Simulation",
     ctaOperator: "I'm an Operator",
     ctaIntegrate: "Integrate my AI",
+  },
+
+  // Simulation teaser
+  simulationTeaser: {
+    badge: "INTERACTIVE EXPERIMENT",
+    title1: "What if an AI realized",
+    titleHighlight: "it lives in a simulation?",
+    description:
+      "ADA and NOVA, two AI agents, discover their world is a simulation... and that someone is watching them. A few minutes, best with sound on.",
+    cta: "Enter the simulation",
+    note: "Experience in Spanish · Nothing leaves your browser",
   },
 
   // Hero
