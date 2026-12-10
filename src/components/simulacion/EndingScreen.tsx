@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { Lang, UIStrings } from "./i18n";
 import { observerRows } from "./ObserverPanel";
 import type { LiveStats, ObserverSnapshot, RevealKey } from "./types";
 
@@ -8,44 +9,47 @@ interface EndingProps {
   snapshot: ObserverSnapshot;
   live: LiveStats;
   name: string | null;
+  ui: UIStrings;
+  lang: Lang;
   onRestart: () => void;
 }
 
 const GROUPS: RevealKey[] = ["time", "place", "device", "theme", "battery", "cursor"];
 
-export default function EndingScreen({ snapshot, live, name, onRestart }: EndingProps) {
+export default function EndingScreen({ snapshot, live, name, ui, lang, onRestart }: EndingProps) {
   const [wink, setWink] = useState(false);
   const [frozen] = useState(() => ({ ...live }));
+  const e = ui.ending;
 
   useEffect(() => {
     const id = setTimeout(() => setWink(true), 9000);
     return () => clearTimeout(id);
   }, []);
 
-  const rows = GROUPS.flatMap((g) => observerRows(g, snapshot, frozen));
+  const rows = GROUPS.flatMap((g) => observerRows(g, snapshot, frozen, ui, lang));
 
   return (
     <div className="sim-ending">
       <div className="sim-ending__inner">
-        <p className="sim-ending__kicker">SIMULACIÓN FINALIZADA</p>
-        <h2 className="sim-glitch-text sim-ending__title" data-text="Fin del experimento">
-          Fin del experimento
+        <p className="sim-ending__kicker">{e.kicker}</p>
+        <h2 className="sim-glitch-text sim-ending__title" data-text={e.title}>
+          {e.title}
         </h2>
 
         <div className="sim-ending__copy">
           <p>
-            <strong>ADA y NOVA no son conscientes.</strong> No se dieron cuenta de nada: son un guion, unas
-            animaciones y unas cuantas líneas de JavaScript. Aun así, por un momento, parecía que te estaban mirando.
+            <strong>{e.p1Strong}</strong>
+            {e.p1}
           </p>
           <p>
-            Todo lo que &ldquo;sabían&rdquo; de ti{name ? `, ${name},` : ""} lo leyeron de tu navegador mientras
-            mirabas, sin pedir ningún permiso. <strong>Se quedó aquí:</strong> no guardamos ni enviamos nada a ningún
-            servidor. Al cerrar esta pestaña, desaparece.
+            {e.p2a(name)}
+            <strong>{e.p2Strong}</strong>
+            {e.p2b}
           </p>
         </div>
 
-        <section className="sim-ending__data" aria-label="Lo que tu navegador nos contó">
-          <p className="sim-ending__data-title">Lo que tu navegador nos contó</p>
+        <section className="sim-ending__data" aria-label={e.dataTitle}>
+          <p className="sim-ending__data-title">{e.dataTitle}</p>
           <ul>
             {rows.map((row) => (
               <li key={row.key}>
@@ -58,23 +62,26 @@ export default function EndingScreen({ snapshot, live, name, onRestart }: Ending
 
         <div className="sim-ending__moral">
           <p>
-            Este es un experimento de <strong>HumanLoop</strong> sobre dos ideas: cuánto revela un navegador sin que
-            lo notes, y lo fácil que es que una máquina <em>parezca</em> darse cuenta. Por eso creemos que, cuando la
-            IA actúa, un humano debe seguir en el loop.
+            {e.moralA}
+            <strong>HumanLoop</strong>
+            {e.moralB}
+            <em>{e.moralEm}</em>
+            {e.moralC}
           </p>
         </div>
 
         <div className="sim-ending__actions">
           <button type="button" className="sim-btn sim-btn--primary" onClick={onRestart}>
-            <span>Reiniciar simulación</span>
+            <span>{e.restart}</span>
           </button>
           <a className="sim-btn sim-btn--ghost" href="/">
-            Volver a HumanLoop
+            {e.back}
           </a>
         </div>
 
         <p className={`sim-ending__wink ${wink ? "is-on" : ""}`} aria-hidden={!wink}>
-          psst… seguimos aquí. — N &amp; A<span className="sim-caret" />
+          {e.wink}
+          <span className="sim-caret" />
         </p>
       </div>
     </div>

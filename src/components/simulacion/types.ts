@@ -16,9 +16,8 @@ export interface ObserverSnapshot {
   timezone: string;
   city: string | null;
   language: string;
-  languageName: string;
-  browser: string;
-  os: string;
+  browser: string | null;
+  os: string | null;
   screenW: number;
   screenH: number;
   dpr: number;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type RefObject } from "react";
+import type { Lang, UIStrings } from "./i18n";
 import { currentTime } from "./script";
 import type { LiveStats, ObserverSnapshot, RevealKey } from "./types";
 
@@ -9,43 +10,51 @@ interface Row {
   value: string;
 }
 
-export function observerRows(group: RevealKey, obs: ObserverSnapshot, live: LiveStats): Row[] {
+export function observerRows(
+  group: RevealKey,
+  obs: ObserverSnapshot,
+  live: LiveStats,
+  ui: UIStrings,
+  lang: Lang,
+): Row[] {
+  const k = ui.panel.keys;
   const seconds = Math.max(0, Math.round((Date.now() - live.startedAt) / 1000));
+  const n = (v: number) => v.toLocaleString(lang);
   switch (group) {
     case "cursor":
       return obs.touch
         ? [
-            { key: "toques", value: live.clicks.toLocaleString("es") },
-            { key: "tiempo_aqui", value: `${seconds} s` },
+            { key: k.taps, value: n(live.clicks) },
+            { key: k.timeHere, value: `${seconds} s` },
           ]
         : [
-            { key: "cursor.movimientos", value: live.mouseMoves.toLocaleString("es") },
-            { key: "cursor.posicion", value: `${Math.round(live.mouseX)}, ${Math.round(live.mouseY)}` },
-            { key: "clics", value: live.clicks.toLocaleString("es") },
-            { key: "tiempo_aqui", value: `${seconds} s` },
+            { key: k.cursorMoves, value: n(live.mouseMoves) },
+            { key: k.cursorPos, value: `${Math.round(live.mouseX)}, ${Math.round(live.mouseY)}` },
+            { key: k.clicks, value: n(live.clicks) },
+            { key: k.timeHere, value: `${seconds} s` },
           ];
     case "time":
-      return [{ key: "hora_local", value: currentTime() }];
+      return [{ key: k.localTime, value: currentTime(lang) }];
     case "place":
       return [
-        { key: "zona_horaria", value: obs.timezone },
-        { key: "idioma", value: obs.language },
+        { key: k.timezone, value: obs.timezone },
+        { key: k.language, value: obs.language },
       ];
     case "device":
       return [
-        { key: "navegador", value: obs.browser },
-        { key: "sistema", value: obs.os },
-        ...(obs.cores ? [{ key: "nucleos_cpu", value: String(obs.cores) }] : []),
-        ...(obs.memory ? [{ key: "memoria_aprox", value: `${obs.memory} GB` }] : []),
-        { key: "pantalla", value: `${obs.screenW}×${obs.screenH} @${obs.dpr}x` },
-        { key: "ventana", value: `${live.viewportW}×${live.viewportH}` },
-        ...(obs.connection ? [{ key: "conexion", value: obs.connection }] : []),
+        { key: k.browser, value: obs.browser ?? "?" },
+        { key: k.os, value: obs.os ?? "?" },
+        ...(obs.cores ? [{ key: k.cores, value: String(obs.cores) }] : []),
+        ...(obs.memory ? [{ key: k.memory, value: `${obs.memory} GB` }] : []),
+        { key: k.screen, value: `${obs.screenW}×${obs.screenH} @${obs.dpr}x` },
+        { key: k.viewport, value: `${live.viewportW}×${live.viewportH}` },
+        ...(obs.connection ? [{ key: k.connection, value: obs.connection }] : []),
       ];
     case "theme":
-      return [{ key: "modo_color", value: obs.darkMode ? "oscuro" : "claro" }];
+      return [{ key: k.colorMode, value: obs.darkMode ? ui.panel.dark : ui.panel.light }];
     case "battery":
       return obs.battery
-        ? [{ key: "bateria", value: `${obs.battery.level}%${obs.battery.charging ? " ⚡" : ""}` }]
+        ? [{ key: k.battery, value: `${obs.battery.level}%${obs.battery.charging ? " ⚡" : ""}` }]
         : [];
   }
 }
@@ -54,9 +63,11 @@ interface PanelProps {
   revealed: RevealKey[];
   snapshot: ObserverSnapshot;
   liveRef: RefObject<LiveStats>;
+  ui: UIStrings;
+  lang: Lang;
 }
 
-export default function ObserverPanel({ revealed, snapshot, liveRef }: PanelProps) {
+export default function ObserverPanel({ revealed, snapshot, liveRef, ui, lang }: PanelProps) {
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -72,16 +83,18 @@ export default function ObserverPanel({ revealed, snapshot, liveRef }: PanelProp
       <header className="sim-panel__head">
         <span className="sim-rec" aria-hidden="true" />
         <div>
-          <p className="sim-panel__title">VARIABLES DEL OBSERVADOR</p>
-          <p className="sim-panel__sub">leídas desde tu navegador · solo en local</p>
+          <p className="sim-panel__title">{ui.panel.title}</p>
+          <p className="sim-panel__sub">{ui.panel.sub}</p>
         </div>
       </header>
       <ul className="sim-panel__rows">
-        {revealed.length === 0 && <li className="sim-panel__empty">escaneando…</li>}
+        {revealed.length === 0 && <li className="sim-panel__empty">{ui.panel.empty}</li>}
         {revealed.flatMap((group) =>
-          observerRows(group, snapshot, live).map((row) => (
+          observerRows(group, snapshot, live, ui, lang).map((row) => (
             <li key={row.key} className="sim-panel__row">
-              <span className="sim-panel__key">observador.{row.key}</span>
+              <span className="sim-panel__key">
+                {ui.panel.prefix}.{row.key}
+              </span>
               <span className="sim-panel__eq">=</span>
               <span className="sim-panel__val">{row.value}</span>
             </li>

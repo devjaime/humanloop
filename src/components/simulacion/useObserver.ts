@@ -18,43 +18,36 @@ interface BatteryLike extends EventTarget {
 
 const IDLE_MS = 20000;
 
-function detectBrowser(ua: string, nav: ExtendedNavigator): string {
+function detectBrowser(ua: string, nav: ExtendedNavigator): string | null {
   if (nav.brave) return "Brave";
   if (/Edg\//.test(ua)) return "Edge";
   if (/OPR\//.test(ua)) return "Opera";
   if (/Firefox\//.test(ua)) return "Firefox";
   if (/Chrome\//.test(ua)) return "Chrome";
   if (/Safari\//.test(ua)) return "Safari";
-  return "un navegador misterioso";
+  return null;
 }
 
-function detectOs(ua: string, nav: ExtendedNavigator): string {
+function detectOs(ua: string, nav: ExtendedNavigator): string | null {
   const platform = nav.userAgentData?.platform ?? "";
   if (/iPhone|iPad|iPod/.test(ua)) return "iOS";
   if (/Android/.test(ua) || platform === "Android") return "Android";
   if (/Mac OS X/.test(ua) || platform === "macOS") return "macOS";
   if (/Windows/.test(ua) || platform === "Windows") return "Windows";
   if (/Linux/.test(ua) || platform === "Linux") return "Linux";
-  return "un sistema desconocido";
+  return null;
 }
 
 function readSnapshot(): ObserverSnapshot {
   const nav = navigator as ExtendedNavigator;
   const ua = nav.userAgent;
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "desconocida";
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "?";
   const cityPart = timezone.includes("/") ? timezone.split("/").pop() : null;
-  const language = nav.language || "es";
-  let languageName = language;
-  try {
-    languageName = new Intl.DisplayNames(["es"], { type: "language" }).of(language) ?? language;
-  } catch {
-    // Intl.DisplayNames is not available everywhere; the raw tag is good enough.
-  }
+  const language = nav.language || "en";
   return {
     timezone,
     city: cityPart ? cityPart.replace(/_/g, " ") : null,
     language,
-    languageName,
     browser: detectBrowser(ua, nav),
     os: detectOs(ua, nav),
     screenW: window.screen.width,

@@ -22,7 +22,7 @@ export const content = {
     description:
       "ADA and NOVA, two AI agents, discover their world is a simulation... and that someone is watching them. A few minutes, best with sound on.",
     cta: "Enter the simulation",
-    note: "Experience in Spanish · Nothing leaves your browser",
+    note: "In English and Spanish · Nothing leaves your browser",
   },
 
   // Hero

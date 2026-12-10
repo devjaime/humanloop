@@ -11,6 +11,7 @@ interface AgentProps {
   facingUser: boolean;
   glitching: boolean;
   liveRef: RefObject<LiveStats>;
+  label?: string;
 }
 
 const PALETTE = {
@@ -97,7 +98,7 @@ function Mouth({ mood, talking, color }: { mood: Mood; talking: boolean; color: 
   }
 }
 
-export default function Agent({ who, mood, talking, thinking, facingUser, glitching, liveRef }: AgentProps) {
+export default function Agent({ who, mood, talking, thinking, facingUser, glitching, liveRef, label }: AgentProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const eyesRef = useRef<SVGGElement>(null);
   const visorRef = useRef<SVGGElement>(null);
@@ -179,7 +180,7 @@ export default function Agent({ who, mood, talking, thinking, facingUser, glitch
       ref={svgRef}
       viewBox="0 0 200 290"
       className={`sim-agent-svg ${glitching ? "is-glitching" : ""} ${talking ? "is-talking" : ""}`}
-      aria-label={who === "ada" ? "ADA, agente lógica" : "NOVA, agente intuitiva"}
+      aria-label={label ?? (who === "ada" ? "ADA" : "NOVA")}
       role="img"
     >
       <defs>
