@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import SimulationTeaser from "@/components/SimulationTeaser";
 import Services from "@/components/Services";
 import HowItWorks from "@/components/HowItWorks";
 import MCPSection from "@/components/MCPSection";
@@ -26,6 +27,7 @@ export default function Home() {
     <main className="min-h-screen bg-surface noise-overlay">
       <Navbar />
       <Hero />
+      <SimulationTeaser />
       <HowItWorks />
       <Tools />
       <PuduDemo />

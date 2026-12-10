@@ -32,6 +32,10 @@ export default function Navbar() {
             <a href="/mcp" className="text-sm text-text-secondary hover:text-secondary transition-colors">{t.nav.mcp}</a>
             <a href="#architecture" className="text-sm text-text-secondary hover:text-secondary transition-colors">{t.nav.architecture}</a>
             <a href="#ethics" className="text-sm text-text-secondary hover:text-secondary transition-colors">{t.nav.ethics}</a>
+            <a href="/simulacion" className="hidden lg:inline-flex items-center gap-1.5 text-sm text-neon-pink hover:text-secondary transition-colors">
+              <span className="w-1.5 h-1.5 rounded-full bg-neon-pink animate-pulse" />
+              {t.nav.simulation}
+            </a>
 
             {/* Language Switcher */}
             <div className="flex items-center gap-1 text-xs font-mono">
@@ -110,6 +114,7 @@ export default function Navbar() {
             <a href="/mcp" className="block text-sm text-text-secondary hover:text-secondary px-2 py-1">{t.nav.mcp}</a>
             <a href="#architecture" className="block text-sm text-text-secondary hover:text-secondary px-2 py-1">{t.nav.architecture}</a>
             <a href="#ethics" className="block text-sm text-text-secondary hover:text-secondary px-2 py-1">{t.nav.ethics}</a>
+            <a href="/simulacion" className="block text-sm text-neon-pink hover:text-secondary px-2 py-1">{t.nav.simulation}</a>
             <div className="flex gap-2 pt-2">
               <a href="#" className="text-sm font-medium px-4 py-2 rounded-lg bg-secondary/10 text-secondary border border-secondary/20">{t.nav.ctaOperator}</a>
               <a href="#" className="text-sm font-medium px-4 py-2 rounded-lg bg-gradient-to-r from-secondary to-electric text-white">{t.nav.ctaIntegrate}</a>
