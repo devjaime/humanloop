@@ -191,3 +191,21 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-secondary);
 }
+
+/* Smart home configurator (/casa-inteligente) */
+.hl-device {
+  cursor: pointer;
+  outline: none;
+}
+.hl-device:focus-visible > circle:last-of-type,
+.hl-device:hover > circle:last-of-type {
+  stroke: #ffffff;
+}
+.hl-room-outline {
+  animation: hl-dash 1.2s linear infinite;
+}
+@keyframes hl-dash {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
