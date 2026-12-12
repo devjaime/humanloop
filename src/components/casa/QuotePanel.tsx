@@ -15,7 +15,9 @@ interface Props {
   onInstallChange: (value: boolean) => void;
 }
 
-const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_QUOTE_WHATSAPP ?? "").replace(/\D/g, "");
+// Business WhatsApp that receives quotes; NEXT_PUBLIC_QUOTE_WHATSAPP overrides it per environment.
+const DEFAULT_WHATSAPP = "56949288019";
+const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_QUOTE_WHATSAPP || DEFAULT_WHATSAPP).replace(/\D/g, "");
 const QUOTE_EMAIL = process.env.NEXT_PUBLIC_QUOTE_EMAIL ?? "";
 
 export function buildQuoteMessage(t: SH, quote: Quote, config: HomeConfig, withInstall: boolean, name: string, area: string): string {
