@@ -1,6 +1,7 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import SimulationTeaser from "@/components/SimulationTeaser";
+import SmartHomeTeaser from "@/components/SmartHomeTeaser";
 import Services from "@/components/Services";
 import HowItWorks from "@/components/HowItWorks";
 import MCPSection from "@/components/MCPSection";
@@ -28,6 +29,7 @@ export default function Home() {
       <Navbar />
       <Hero />
       <SimulationTeaser />
+      <SmartHomeTeaser />
       <HowItWorks />
       <Tools />
       <PuduDemo />
