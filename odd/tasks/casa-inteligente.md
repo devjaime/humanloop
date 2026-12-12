@@ -11,13 +11,15 @@ Branch: feat/casa-inteligente · Delivery: ask-on-risk · Test runner: none conf
 - S6 (assumption): reachable from the landing page (navbar link + teaser), like /simulacion.
 
 ## Tasks
-- T1 · S3,S5 · inline · catalog data, rooms, presets and bilingual copy
-- T2 · S1 · inline · isometric house scene, device toggling, scenes and simulated events
-- T3 · S4 · inline · quote panel (items, install, total CLP, WhatsApp/copy/email)
-- T4 · S2,S3 · inline · tutorial videos and product catalog sections
-- T5 · S6 · inline · landing link + teaser, build and browser verification
+- [x] T1 · S3,S5 · inline · catalog data, rooms, presets and bilingual copy · a5eed59
+- [x] T2 · S1 · inline · isometric house scene, device toggling, scenes and simulated events · b4554da
+- [x] T3 · S4 · inline · quote panel (items, install, total CLP, WhatsApp/copy/email) · b4554da
+- [x] T4 · S2,S3 · inline · tutorial videos and product catalog sections · b4554da
+- [x] T5 · S6 · inline · landing link + teaser, build and browser verification · b4554da
 
 ## Log
 - L1 (2026-12-11): "en humanloop lo ocuparemos para tener una seccion de venta de productos de casa inteligente creo que es un buen nicho y podemos empezar con algun proyecto acá, la idea seria simular de forma visual y muy buena una casa inteligente configurable, seccion de videos enseñando y venta de productos para armar una casa inteligente"
 - L2 (2026-12-11): user chose "Cotización" for v1 sale closing.
 - L3 (2026-12-11): "tiene que ser en ingles y español"
+- L4 (2026-12-12): verified `npm run build` OK; browser: intruder event detected with preset "secure"; smoke event missed → "add it" → replay detected; quote total $123.980 = hub 49.990 + smoke 24.990 + install 49.000; EN toggle; mobile 375px no overflow. Fixed SSR hydration mismatch (Math.sin star positions, now rounded). `npm run lint` is not configured in the repo (interactive prompt), skipped.
+- L5: Open items — WhatsApp number via `NEXT_PUBLIC_QUOTE_WHATSAPP` (unset → wa.me lets user pick a contact); optional `NEXT_PUBLIC_QUOTE_EMAIL`; videos show "coming soon" until a `youtubeId` is set in VideoTutorials.tsx; prices are reference values.
