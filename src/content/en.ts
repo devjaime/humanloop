@@ -1,3 +1,5 @@
+import { labEn } from "./lab.en";
+
 export const content = {
   // Navbar
   nav: {
@@ -38,6 +40,7 @@ export const content = {
   },
 
   // Smart home section (/casa-inteligente)
+  lab: labEn,
   smartHome: {
     back: "Back to HumanLoop",
     badge: "HUMANLOOP HOME",

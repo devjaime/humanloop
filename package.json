@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "test:lab": "node --test \"src/components/lab/**/*.test.ts\"",
     "remotion": "remotion",
     "remotion:preview": "remotion preview demos/vocari-videos/src/index.tsx",
     "remotion:render": "remotion render demos/vocari-videos/src/index.tsx",
