@@ -14,6 +14,8 @@ export interface Env {
   app: boolean[];
   /** A controller is running, so the phone shows as connected. */
   online: boolean;
+  /** Bench master switch: without it the mains and the batteries deliver nothing. */
+  power: boolean;
 }
 
 export interface Ctx {
@@ -87,7 +89,7 @@ function mains(p: Params): Device {
   return {
     burnt: false,
     stamp(ctx) {
-      if (p.on) source(ctx, 0, 1, MAINS_PEAK * Math.sin(2 * Math.PI * MAINS_HZ * ctx.time), 0.35);
+      if (p.on && ctx.env.power) source(ctx, 0, 1, MAINS_PEAK * Math.sin(2 * Math.PI * MAINS_HZ * ctx.time), 0.35);
     },
     step(ctx) {
       const i = ctx.cur(0);
@@ -183,7 +185,7 @@ function battery9(): Device {
   const dev: Device = {
     burnt: false,
     stamp(ctx) {
-      if (!dev.burnt) source(ctx, 0, 1, 9, 1.5);
+      if (!dev.burnt && ctx.env.power) source(ctx, 0, 1, 9, 1.5);
     },
     step(ctx) {
       if (dev.burnt) return;
@@ -241,7 +243,7 @@ function esp32(p: Params): Device {
       }
       low = ctx.v(0, 1) > 4.2 ? 0 : low + DT;
       if (low > 0.003) {
-        if (up >= BOOT) ctx.emit("brownout");
+        if (up >= BOOT && ctx.env.power) ctx.emit("brownout");
         up = 0;
         outs.fill(false);
         holds.fill(0);
@@ -465,7 +467,7 @@ function lamp(): Device {
       // Skip negligible changes so the solver can reuse its factorization.
       if (Math.abs(next - r) > r * 0.004) r = next;
     },
-    view: () => ({ glow: r2(clamp((temp - 900) / 1800) ** 3), temp: Math.round(temp / 20) * 20 }),
+    view: () => ({ glow: r2(clamp((temp - 900) / 1800) ** 2), temp: Math.round(temp / 20) * 20 }),
   };
 }
 

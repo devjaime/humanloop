@@ -22,9 +22,8 @@ export interface WireFlow {
 }
 
 export class Simulation {
-  running = false;
   time = 0;
-  readonly env: Env = { app: [], online: false };
+  readonly env: Env = { app: [], online: false, power: true };
   readonly flows = new Map<string, WireFlow>();
 
   private board: Board = { parts: [], wires: [] };
@@ -67,7 +66,7 @@ export class Simulation {
     this.connect(base);
   }
 
-  /** Rebuilds every device: power-cycling the bench also replaces burnt parts' state. */
+  /** Rebuilds every device, replacing the burnt ones. */
   reset() {
     this.time = 0;
     this.env.online = false;

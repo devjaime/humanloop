@@ -1,4 +1,4 @@
-import type { Direction, Params, PartType, TerminalDef, TerminalKind } from "./types.ts";
+import type { Direction, Params, Part, PartType, TerminalDef, TerminalKind, TerminalRef, Wire } from "./types.ts";
 
 // Geometry and defaults of every component. Coordinates are bench units,
 // relative to the top-left corner of the part.
@@ -66,7 +66,7 @@ const DEFS: PartDef[] = [
       t("GND", 56, 110, "d", "-"),
       t("IN", 82, 110, "d", "sig"),
       t("NC", 80, 0, "u", "any"),
-      t("COM", 110, 0, "u", "L"),
+      t("COM", 110, 0, "u", "any"),
       t("NO", 140, 0, "u", "any"),
     ],
     defaults: {},
@@ -79,13 +79,13 @@ const DEFS: PartDef[] = [
     terminals: [t("L", 25, 130, "d", "L"), t("N", 55, 130, "d", "N"), t("OUT", 85, 130, "d", "L")],
     defaults: { level: 0.5 },
   },
-  { type: "switch", category: "control", w: 100, h: 130, terminals: [t("1", 32, 130, "d", "L"), t("2", 68, 130, "d", "L")], defaults: { on: false } },
+  { type: "switch", category: "control", w: 100, h: 130, terminals: [t("1", 32, 130, "d", "any"), t("2", 68, 130, "d", "any")], defaults: { on: false } },
   {
     type: "switch3",
     category: "control",
     w: 100,
     h: 130,
-    terminals: [t("A", 22, 130, "d", "any"), t("COM", 50, 130, "d", "L"), t("B", 78, 130, "d", "any")],
+    terminals: [t("A", 22, 130, "d", "any"), t("COM", 50, 130, "d", "any"), t("B", 78, 130, "d", "any")],
     defaults: { on: false },
   },
   { type: "button", category: "control", w: 80, h: 80, terminals: [t("1", 24, 80, "d", "any"), t("2", 56, 80, "d", "any")], defaults: {} },
@@ -156,16 +156,20 @@ export const VDIV_VALUES = [0.5, 1, 2, 5, 10, 50, 100, 200];
 
 /** Wire colours: phase blue and neutral white as in the Chilean code, DC red/black. */
 export const WIRE_COLORS = ["#2563eb", "#f1f5f9", "#dc2626", "#27272a", "#f59e0b", "#16a34a", "#a855f7", "#f97316"];
+const SIGNAL_COLORS = WIRE_COLORS.slice(4);
 
-export function wireColor(a: TerminalKind, b: TerminalKind, index: number): string {
-  for (const k of [a, b]) {
-    if (k === "N") return WIRE_COLORS[1];
-    if (k === "L") return WIRE_COLORS[0];
-  }
-  if (a === "sig" || b === "sig") return [WIRE_COLORS[4], WIRE_COLORS[5], WIRE_COLORS[6], WIRE_COLORS[7]][index % 4];
-  for (const k of [a, b]) {
-    if (k === "-") return WIRE_COLORS[3];
-    if (k === "+") return WIRE_COLORS[2];
-  }
-  return WIRE_COLORS[4];
+function kindOf(parts: Part[], ref: TerminalRef): TerminalKind {
+  const part = parts.find((p) => p.id === ref.part);
+  return (part && PART_DEFS[part.type].terminals.find((t) => t.id === ref.terminal)?.kind) ?? "any";
+}
+
+/** Picks the colour an electrician would expect for a new wire. */
+export function wireColor(parts: Part[], wires: Wire[], from: TerminalRef, to: TerminalRef): string {
+  const kinds = [kindOf(parts, from), kindOf(parts, to)];
+  const signal = SIGNAL_COLORS[wires.length % SIGNAL_COLORS.length];
+  if (kinds.includes("sig")) return signal;
+  for (const [kind, color] of [["N", 1], ["L", 0], ["-", 3], ["+", 2]] as const) if (kinds.includes(kind)) return WIRE_COLORS[color];
+  // Between neutral contacts, extend the colour of a wire already connected there.
+  const touches = (w: Wire, r: TerminalRef) => [w.from, w.to].some((e) => e.part === r.part && e.terminal === r.terminal);
+  return wires.find((w) => touches(w, from) || touches(w, to))?.color ?? signal;
 }

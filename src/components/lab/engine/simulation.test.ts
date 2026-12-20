@@ -90,6 +90,18 @@ describe("mains circuits", () => {
     assert.equal(b.sim.view("lamp").glow, 0);
   });
 
+  it("cuts every source with the bench master switch and lets the lamp cool down", () => {
+    const b = bench([["m", "mains"], ["lamp", "lamp"]], ["m.L>lamp.1", "lamp.2>m.N"]);
+    b.run(1);
+    b.sim.env.power = false;
+    b.run(0.03);
+    const cooling = Number(b.sim.view("lamp").temp);
+    assert.ok(cooling > 900 && cooling < 2650);
+    b.run(1.5);
+    assert.equal(b.sim.view("lamp").glow, 0);
+    near(b.sim.flows.get("w0")!.ac, 0, 1e-6);
+  });
+
   it("warms the filament gradually", () => {
     const b = bench([["m", "mains"], ["lamp", "lamp"]], ["m.L>lamp.1", "lamp.2>m.N"]);
     b.run(0.02);
@@ -230,6 +242,20 @@ describe("smart-home automation", () => {
     b.run(10);
     assert.equal(b.sim.view("lamp").glow, 0);
     assert.deepEqual(b.codes, ["boot", "relayClick", "relayClick"]);
+  });
+
+  it("reports a brownout only when the supply is lost, not when the bench is switched off", () => {
+    const b = bench(CONTROLLER, POWER);
+    b.run(1.5);
+    b.sim.env.power = false;
+    b.run(0.5);
+    assert.equal(b.sim.view("c").power, false);
+    assert.deepEqual(b.codes, ["boot"]);
+    b.sim.env.power = true;
+    b.run(1.5);
+    b.sim.action("m", "main");
+    b.run(0.5);
+    assert.deepEqual(b.codes, ["boot", "boot", "switchClick", "brownout"]);
   });
 
   it("drives outputs from the phone app", () => {
