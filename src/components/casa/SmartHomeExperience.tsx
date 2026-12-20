@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import {
   CloudFog,
@@ -34,6 +35,18 @@ import QuotePanel from "./QuotePanel";
 import RoomPanel from "./RoomPanel";
 import VideoTutorials from "./VideoTutorials";
 import { instancesOf, useSmartHome, type SceneId } from "./useSmartHome";
+
+function LabLoading() {
+  const { t } = useLanguage();
+  return (
+    <div className="flex h-[42rem] items-center justify-center rounded-2xl border border-secondary/20 bg-surface-light text-sm text-text-muted">
+      {t.lab.loading}
+    </div>
+  );
+}
+
+// Client-only: the bench restores its state from localStorage and draws with live measurements.
+const VirtualLab = dynamic(() => import("@/components/lab/VirtualLab"), { ssr: false, loading: LabLoading });
 
 type Tone = "info" | "alert" | "success" | "danger";
 
@@ -216,6 +229,9 @@ export default function SmartHomeExperience() {
             <a href="#configurador" className="px-6 py-3 rounded-xl bg-secondary text-surface font-bold text-sm hover:brightness-110">
               {t.ctaConfigure}
             </a>
+            <a href="#laboratorio" className="px-6 py-3 rounded-xl border border-secondary/50 text-secondary font-bold text-sm hover:bg-secondary/10">
+              {all.lab.cta}
+            </a>
             <a href="#tutoriales" className="px-6 py-3 rounded-xl border border-white/15 text-text-primary text-sm hover:border-secondary/50">
               {t.ctaVideos}
             </a>
@@ -262,7 +278,7 @@ export default function SmartHomeExperience() {
             </div>
           </div>
 
-          <div className="grid lg:grid-cols-12 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Left: scene + controls */}
             <div className="lg:col-span-8 space-y-5">
               <div className="relative rounded-2xl border border-secondary/15 overflow-hidden bg-primary aspect-[680/520]">
@@ -419,6 +435,17 @@ export default function SmartHomeExperience() {
               />
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Virtual electronics lab */}
+      <section id="laboratorio" className="px-4 pb-20 scroll-mt-20">
+        <div className="max-w-[100rem] mx-auto">
+          <span className="text-[11px] font-mono tracking-[0.2em] text-secondary">{all.lab.badge}</span>
+          <h2 className="text-2xl sm:text-3xl font-black text-text-primary">{all.lab.title}</h2>
+          <p className="text-sm text-text-secondary max-w-3xl mb-5">{all.lab.subtitle}</p>
+          <VirtualLab />
+          <p className="mt-3 text-xs text-text-muted max-w-4xl">{all.lab.safety}</p>
         </div>
       </section>
 

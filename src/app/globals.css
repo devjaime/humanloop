@@ -209,3 +209,44 @@ body {
     stroke-dashoffset: -22;
   }
 }
+
+/* Virtual lab (/casa-inteligente#laboratorio) */
+.lab-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-secondary-dark) transparent;
+}
+.lab-smoke circle {
+  animation: lab-smoke 2.4s ease-out infinite;
+  opacity: 0;
+}
+.lab-smoke-drift circle {
+  animation-duration: 3.2s;
+}
+@keyframes lab-smoke {
+  0% { transform: translateY(0) scale(0.4); opacity: 0; }
+  25% { opacity: 0.85; }
+  100% { transform: translate(10px, -90px) scale(1.7); opacity: 0; }
+}
+.lab-blink {
+  animation: lab-blink 2s steps(1) infinite;
+}
+@keyframes lab-blink {
+  0%, 12%, 24% { opacity: 1; }
+  6%, 18% { opacity: 0.3; }
+}
+.lab-drop {
+  animation: lab-drop 1s ease-in infinite;
+}
+@keyframes lab-drop {
+  from { transform: translateY(-30px); opacity: 1; }
+  80% { opacity: 1; }
+  to { transform: translateY(56px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-smoke circle,
+  .lab-blink,
+  .lab-drop {
+    animation: none;
+    opacity: 0.6;
+  }
+}
