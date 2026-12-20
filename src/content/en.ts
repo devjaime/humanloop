@@ -1,3 +1,4 @@
+import { hireEn } from "./hire.en";
 import { labEn } from "./lab.en";
 
 export const content = {
@@ -40,6 +41,7 @@ export const content = {
   },
 
   // Smart home section (/casa-inteligente)
+  hire: hireEn,
   lab: labEn,
   smartHome: {
     back: "Back to HumanLoop",
@@ -998,16 +1000,27 @@ export const content = {
     title1: "Wire your agent.",
     titleHighlight: "Keep humans in the loop.",
     subtitle: "Model Context Protocol tools for HumanLoop (operators in Chile) and Pudu-AI (local repo intelligence). JSON-RPC. No scraped TUIs. No invented metrics.",
-    humanloopTitle: "HumanLoop MCP",
-    humanloopLead: "Orchestrate a verified human. AI suggests. The operator decides.",
-    puduTitle: "Pudu-AI MCP",
-    puduLead: "Search code with rg and ast-grep before you spend a context window.",
     installTitle: "Drop into any MCP host",
     back: "Back to HumanLoop",
     groups: [
       {
+        id: "hire",
+        name: "/api/mcp",
+        title: "Live hiring server",
+        lead: "Works today, in sandbox mode: connect with the URL or with a token that limits what the agent may do and spend.",
+        tools: [
+          { name: "search_humans", desc: "Finds verified people for a task, ranked by fit, price and distance." },
+          { name: "hire_human", desc: "Sends a paid offer and holds the price in escrow. The person may decline." },
+          { name: "get_contract", desc: "Reads travel, check-in, work, evidence and escrow." },
+          { name: "request_redo", desc: "Sends the work back when an evidence item fails." },
+          { name: "release_payment", desc: "Pays from escrow once all the evidence passes." },
+        ],
+      },
+      {
         id: "hitl",
         name: "humanloop.*",
+        title: "HumanLoop MCP",
+        lead: "Orchestrate a verified human. AI suggests. The operator decides.",
         tools: [
           { name: "humanloop.orchestrate", desc: "Route a skill to a human operator with HITL veto." },
           { name: "plumbing.diagnose", desc: "Remote leak diagnosis with SEC plumber." },
@@ -1021,6 +1034,8 @@ export const content = {
       {
         id: "pudu",
         name: "pudu.*",
+        title: "Pudu-AI MCP",
+        lead: "Search code with rg and ast-grep before you spend a context window.",
         tools: [
           { name: "pudu.ping", desc: "Health check for the Python JSON engine." },
           { name: "pudu.repo_search", desc: "Literal search via rg --json. Origin MEASURED." },

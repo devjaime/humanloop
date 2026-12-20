@@ -250,3 +250,70 @@ body {
     opacity: 0.6;
   }
 }
+
+/* Hiring console (landing #contratar) */
+.hire-radar circle {
+  animation: hire-radar 1.65s ease-out infinite;
+  opacity: 0;
+}
+@keyframes hire-radar {
+  0% { transform: scale(0.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 0; }
+}
+.hire-ping {
+  animation: hire-ping 1.6s ease-out infinite;
+}
+@keyframes hire-ping {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(2); opacity: 0; }
+}
+.hire-pop {
+  animation: hire-pop 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) backwards;
+}
+@keyframes hire-pop {
+  from { transform: scale(0); opacity: 0; }
+}
+.hire-in {
+  animation: hire-in 0.35s ease-out backwards;
+}
+@keyframes hire-in {
+  from { transform: translateY(8px); opacity: 0; }
+}
+.hire-ring {
+  animation: hire-ring 1.4s ease-in-out infinite;
+}
+@keyframes hire-ring {
+  0%, 40%, 100% { transform: rotate(0); }
+  5%, 15%, 25%, 35% { transform: rotate(-1.2deg); }
+  10%, 20%, 30% { transform: rotate(1.2deg); }
+}
+.hire-countdown {
+  animation: hire-countdown linear forwards;
+  transform-origin: left;
+}
+@keyframes hire-countdown {
+  to { transform: scaleX(0); }
+}
+.hire-flash {
+  animation: hire-flash 0.5s ease-out forwards;
+}
+@keyframes hire-flash {
+  from { opacity: 0.95; }
+  to { opacity: 0; }
+}
+.hire-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-secondary-dark) transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hire-radar circle,
+  .hire-ping,
+  .hire-ring {
+    animation: none;
+    opacity: 0.5;
+  }
+  .hire-ring { opacity: 1; }
+  .hire-pop,
+  .hire-in { animation: none; }
+  .hire-flash { animation: none; opacity: 0; }
+}

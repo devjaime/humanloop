@@ -1,3 +1,4 @@
+import { hireEs } from "./hire.es";
 import { labEs } from "./lab.es";
 
 export const content = {
@@ -40,6 +41,7 @@ export const content = {
   },
 
   // Smart home section (/casa-inteligente)
+  hire: hireEs,
   lab: labEs,
   smartHome: {
     back: "Volver a HumanLoop",
@@ -998,16 +1000,27 @@ export const content = {
     title1: "Conecta tu agente.",
     titleHighlight: "Humanos en el loop.",
     subtitle: "Herramientas Model Context Protocol para HumanLoop (operadores en Chile) y Pudu-AI (inteligencia de repo local). JSON-RPC. Sin TUI scrapeada. Sin métricas inventadas.",
-    humanloopTitle: "HumanLoop MCP",
-    humanloopLead: "Orquesta un humano verificado. La IA sugiere. El operador decide.",
-    puduTitle: "Pudu-AI MCP",
-    puduLead: "Busca código con rg y ast-grep antes de gastar la ventana de contexto.",
     installTitle: "Enchufa en cualquier host MCP",
     back: "Volver a HumanLoop",
     groups: [
       {
+        id: "hire",
+        name: "/api/mcp",
+        title: "Servidor de contratación en vivo",
+        lead: "Funciona hoy, en modo sandbox: conecta con la URL o con un token que limita lo que el agente puede hacer y gastar.",
+        tools: [
+          { name: "search_humans", desc: "Busca personas verificadas para una tarea, ordenadas por ajuste, precio y distancia." },
+          { name: "hire_human", desc: "Envía una oferta pagada y deja el monto en garantía. La persona puede rechazarla." },
+          { name: "get_contract", desc: "Lee el viaje, la llegada, el trabajo, la evidencia y la garantía." },
+          { name: "request_redo", desc: "Devuelve el trabajo cuando una evidencia no pasa." },
+          { name: "release_payment", desc: "Paga desde la garantía cuando toda la evidencia pasa." },
+        ],
+      },
+      {
         id: "hitl",
         name: "humanloop.*",
+        title: "HumanLoop MCP",
+        lead: "Orquesta un humano verificado. La IA sugiere. El operador decide.",
         tools: [
           { name: "humanloop.orchestrate", desc: "Enruta un skill a un operador humano con veto HITL." },
           { name: "plumbing.diagnose", desc: "Diagnóstico remoto de filtraciones con gasfiter SEC." },
@@ -1021,6 +1034,8 @@ export const content = {
       {
         id: "pudu",
         name: "pudu.*",
+        title: "Pudu-AI MCP",
+        lead: "Busca código con rg y ast-grep antes de gastar la ventana de contexto.",
         tools: [
           { name: "pudu.ping", desc: "Health check del motor JSON de Python." },
           { name: "pudu.repo_search", desc: "Búsqueda literal con rg --json. Origen MEASURED." },
