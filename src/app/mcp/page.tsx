@@ -7,9 +7,8 @@ import Footer from "@/components/Footer";
 const snippet = `{
   "mcpServers": {
     "humanloop": {
-      "command": "npx",
-      "args": ["-y", "humanloop-mcp"],
-      "env": { "HUMANLOOP_REGION": "cl-santiago" }
+      "type": "http",
+      "url": "https://humanloop.cl/api/mcp"
     },
     "pudu-ai": {
       "command": "python3",
@@ -50,10 +49,10 @@ export default function McpDocsPage() {
               >
                 <p className="font-mono text-secondary mb-2">{group.name}</p>
                 <h2 className="text-2xl font-black mb-2">
-                  {group.id === "hitl" ? docs.humanloopTitle : docs.puduTitle}
+                  {group.title}
                 </h2>
                 <p className="text-text-secondary mb-6">
-                  {group.id === "hitl" ? docs.humanloopLead : docs.puduLead}
+                  {group.lead}
                 </p>
                 <ul className="space-y-4">
                   {group.tools.map((tool) => (

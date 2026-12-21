@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import SimulationTeaser from "@/components/SimulationTeaser";
 import SmartHomeTeaser from "@/components/SmartHomeTeaser";
 import Services from "@/components/Services";
+import HireConsole from "@/components/hire/HireConsole";
 import HowItWorks from "@/components/HowItWorks";
 import MCPSection from "@/components/MCPSection";
 import Scenarios from "@/components/Scenarios";
@@ -35,6 +36,7 @@ export default function Home() {
       <PuduDemo />
       <MCPCatalog />
       <Services />
+      <HireConsole />
       <PilotSkills />
       <WebMCPServices />
       <VideoShowcase />

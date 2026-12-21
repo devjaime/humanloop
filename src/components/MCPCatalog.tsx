@@ -25,10 +25,10 @@ export default function MCPCatalog() {
             >
               <p className="font-mono text-secondary text-sm mb-2">{group.name}</p>
               <h3 className="text-2xl font-black mb-2">
-                {group.id === "hitl" ? docs.humanloopTitle : docs.puduTitle}
+                {group.title}
               </h3>
               <p className="text-text-secondary mb-6">
-                {group.id === "hitl" ? docs.humanloopLead : docs.puduLead}
+                {group.lead}
               </p>
               <ul className="space-y-3">
                 {group.tools.map((tool) => (

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
+import { launchHire } from "@/components/hire/launch";
 
 const skillIcons = ["🎭", "⚖️", "📦", "🔧", "⚡", "🤝", "🌐", "📸"];
 const skillColors = [
@@ -79,6 +80,15 @@ export default function Services() {
                       {activeSkill === index ? closeLabel : detailLabel} &rarr;
                     </span>
                   </div>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      launchHire(index);
+                    }}
+                    className="mt-4 w-full py-2.5 rounded-xl border border-secondary/30 text-sm font-bold text-secondary hover:bg-secondary hover:text-surface transition-colors"
+                  >
+                    {t.hire.cardCta}
+                  </button>
                 </div>
               </div>
             );

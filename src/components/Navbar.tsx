@@ -66,7 +66,7 @@ export default function Navbar() {
             <a href="#" className="text-sm font-medium px-4 py-2 rounded-lg bg-secondary/10 text-secondary border border-secondary/20 hover:bg-secondary/20 transition-all">
               {t.nav.ctaOperator}
             </a>
-            <a href="#" className="text-sm font-medium px-4 py-2 rounded-lg bg-gradient-to-r from-secondary to-electric text-white hover:shadow-lg hover:shadow-secondary/20 transition-all">
+            <a href="/#contratar" className="text-sm font-medium px-4 py-2 rounded-lg bg-gradient-to-r from-secondary to-electric text-white hover:shadow-lg hover:shadow-secondary/20 transition-all">
               {t.nav.ctaIntegrate}
             </a>
           </div>
@@ -119,7 +119,7 @@ export default function Navbar() {
             <a href="/simulacion" className="block text-sm text-neon-pink hover:text-secondary px-2 py-1">{t.nav.simulation}</a>
             <div className="flex gap-2 pt-2">
               <a href="#" className="text-sm font-medium px-4 py-2 rounded-lg bg-secondary/10 text-secondary border border-secondary/20">{t.nav.ctaOperator}</a>
-              <a href="#" className="text-sm font-medium px-4 py-2 rounded-lg bg-gradient-to-r from-secondary to-electric text-white">{t.nav.ctaIntegrate}</a>
+              <a href="/#contratar" className="text-sm font-medium px-4 py-2 rounded-lg bg-gradient-to-r from-secondary to-electric text-white">{t.nav.ctaIntegrate}</a>
             </div>
           </div>
         )}
